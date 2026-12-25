@@ -1,0 +1,99 @@
+name: Build SM-J106H (j1minive3g) TWRP Recovery
+
+on:
+  push:
+    branches:
+      - twrp-7.1
+  workflow_dispatch:
+
+jobs:
+  build-twrp:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Free disk space on runner
+        run: |
+          df -h
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache /usr/local/share/boost
+          df -h
+
+      - name: Checkout TWRP device tree
+        uses: actions/checkout@v4
+        with:
+          path: device_tree
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            bc bison build-essential ccache cpio curl device-tree-compiler flex \
+            git git-lfs gperf libncurses5 libncurses5-dev libssl-dev libxml2-utils \
+            lz4 lzop openjdk-8-jdk python2 python3 unzip zip zlib1g-dev
+
+      - name: Build SM-J106H kernel (zImage) and Spreadtrum dt.img from source
+        run: |
+          git clone --depth=1 https://github.com/Mustaavalkosta/android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.8.git /tmp/arm-eabi-4.8
+          git clone --depth=1 -b APIE_MEA https://github.com/warnasooriyapasan-ai/android_kernel_samsung_j1minive3g.git /tmp/kernel
+
+          cd /tmp/kernel
+          export ARCH=arm
+          export SUBARCH=arm
+          export CROSS_COMPILE=/tmp/arm-eabi-4.8/bin/arm-eabi-
+          mkdir -p out
+          make O=out HOSTCFLAGS="-fcommon" j1minive3g-dt_defconfig
+          make O=out HOSTCFLAGS="-fcommon" -j$(nproc) zImage dtbs
+
+          gcc -O2 -Wall "${GITHUB_WORKSPACE}/device_tree/dtbtool/dtbtool.c" -o /tmp/dtbToolSprd
+          mkdir -p "${GITHUB_WORKSPACE}/device_tree/prebuilt"
+          cp /tmp/kernel/out/arch/arm/boot/zImage "${GITHUB_WORKSPACE}/device_tree/prebuilt/zImage"
+          /tmp/dtbToolSprd -v -o "${GITHUB_WORKSPACE}/device_tree/prebuilt/dt.img" -s 2048 -p /tmp/kernel/out/scripts/dtc/ /tmp/kernel/out/arch/arm/boot/dts/
+          ls -lh "${GITHUB_WORKSPACE}/device_tree/prebuilt/"
+          rm -rf /tmp/kernel /tmp/arm-eabi-4.8
+
+      - name: Sync minimal-manifest-twrp (twrp-7.1)
+        run: |
+          mkdir -p ~/bin ~/twrp
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o ~/bin/repo
+          chmod a+x ~/bin/repo
+          export PATH="$HOME/bin:$PATH"
+
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@users.noreply.github.com"
+          git config --global color.ui false
+
+          cd ~/twrp
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni.git -b twrp-7.1
+          repo sync -j$(nproc) --force-sync --no-clone-bundle --no-tags
+
+      - name: Copy device tree and build TWRP recoveryimage
+        run: |
+          mkdir -p ~/twrp/device/samsung
+          cp -a "${GITHUB_WORKSPACE}/device_tree" ~/twrp/device/samsung/j1minive3g
+
+          mkdir -p /tmp/py2bin
+          ln -sf /usr/bin/python2 /tmp/py2bin/python
+          export PATH="/tmp/py2bin:$PATH"
+          export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+          export LC_ALL=C
+          export ALLOW_MISSING_DEPENDENCIES=true
+
+          cd ~/twrp
+          bash -c '
+            source build/envsetup.sh
+            lunch omni_j1minive3g-eng
+            mka -j$(nproc) recoveryimage
+          '
+
+      - name: Collect TWRP artifacts
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/out_twrp"
+          cp ~/twrp/out/target/product/j1minive3g/recovery.img "${GITHUB_WORKSPACE}/out_twrp/"
+          cp ~/twrp/out/target/product/j1minive3g/recovery.tar "${GITHUB_WORKSPACE}/out_twrp/"
+          ls -lh "${GITHUB_WORKSPACE}/out_twrp/"
+
+      - name: Upload TWRP artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: twrp-j1minive3g
+          path: out_twrp/
+          retention-days: 30
