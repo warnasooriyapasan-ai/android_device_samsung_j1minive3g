@@ -4,13 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       build_target:
-        description: "Build target (bootimage for fast bringup check, or otapackage for full ROM zip)"
+        description: "Build target (bootimage, otapackage, or bacon for full ROM zip)"
         required: true
-        default: "otapackage"
+        default: "bacon"
         type: choice
         options:
           - bootimage
           - otapackage
+          - bacon
 
 jobs:
   build-lineage:
