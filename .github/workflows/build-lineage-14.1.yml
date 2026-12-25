@@ -37,6 +37,8 @@ jobs:
             g++-multilib gcc-multilib git git-lfs gperf libc6-dev-i386 \
             libncurses5 libncurses5-dev libssl-dev libtinfo5 libxml2-utils \
             lz4 lzop openjdk-8-jdk python2 python3 schedtool unzip xsltproc zip zlib1g-dev
+          # Allow Android 7.1 Jack server local TLS communication on modern OpenJDK 8
+          sudo sed -i 's/TLSv1, TLSv1.1, //g' /etc/java-8-openjdk/security/java.security
 
       - name: Sync LineageOS 14.1 (cm-14.1) + j1minive3g local manifest
         run: |
