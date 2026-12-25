@@ -51,12 +51,28 @@ jobs:
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@users.noreply.github.com"
           git config --global color.ui false
+          git lfs install --skip-smudge
 
           cp "${GITHUB_WORKSPACE}/device_tree/local_manifests/j1minive3g.xml" ~/los/.repo/local_manifests/j1minive3g.xml
 
           cd ~/los
           repo init --depth=1 -u https://github.com/LineageOS/android.git -b cm-14.1
           repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
+
+          # Pull Git LFS objects for required repos (skip unused webview arches)
+          for attr in $(find ~/los -maxdepth 5 -name .gitattributes 2>/dev/null); do
+            if grep -q "filter=lfs" "$attr"; then
+              dir=$(dirname "$attr")
+              case "$dir" in
+                *chromium-webview/prebuilt/arm64|*chromium-webview/prebuilt/x86*) continue ;;
+              esac
+              echo "Pulling Git LFS in $dir"
+              (cd "$dir" && (git lfs pull || (git lfs fetch github && git lfs checkout)))
+            fi
+          done
+
+          # Fail fast if arm webview.apk is still an LFS pointer instead of a real APK
+          python3 -c 'import zipfile; z = zipfile.ZipFile("external/chromium-webview/prebuilt/arm/webview.apk"); assert len(z.namelist()) > 10; print("Verified webview.apk OK:", len(z.namelist()), "entries")'
           df -h
 
       - name: Install arm-eabi-4.8 kernel toolchain
@@ -80,7 +96,7 @@ jobs:
           export LC_ALL=C
           export USE_CCACHE=1
           export CCACHE_DIR="$HOME/.ccache"
-          ccache -M 4G
+          ccache -M 5G
           export ALLOW_MISSING_DEPENDENCIES=true
           export KERNEL_TOOLCHAIN=/tmp/arm-eabi-4.8/bin
           export KERNEL_TOOLCHAIN_PREFIX=arm-eabi-
@@ -108,8 +124,13 @@ jobs:
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/out_los"
           cp ~/los/out/target/product/j1minive3g/boot.img "${GITHUB_WORKSPACE}/out_los/" || true
-          cp ~/los/out/target/product/j1minive3g/lineage-*.zip "${GITHUB_WORKSPACE}/out_los/" || true
-          cp ~/los/out/target/product/j1minive3g/lineage_j1minive3g-ota-*.zip "${GITHUB_WORKSPACE}/out_los/" || true
+          cp ~/los/out/target/product/j1minive3g/dt.img "${GITHUB_WORKSPACE}/out_los/" || true
+          cp ~/los/out/target/product/j1minive3g/recovery.img "${GITHUB_WORKSPACE}/out_los/" || true
+          if ls ~/los/out/target/product/j1minive3g/lineage-*.zip >/dev/null 2>&1; then
+            cp ~/los/out/target/product/j1minive3g/lineage-*.zip* "${GITHUB_WORKSPACE}/out_los/"
+          else
+            cp ~/los/out/target/product/j1minive3g/lineage_j1minive3g-ota-*.zip "${GITHUB_WORKSPACE}/out_los/" || true
+          fi
           ls -lh "${GITHUB_WORKSPACE}/out_los/"
 
       - name: Upload build artifacts
