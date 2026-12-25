@@ -36,8 +36,11 @@ jobs:
           sudo apt-get install -y \
             bc bison build-essential ccache cpio curl device-tree-compiler flex \
             g++-multilib gcc-multilib git git-lfs gperf libc6-dev-i386 \
-            libncurses5 libncurses5-dev libssl-dev libtinfo5 libxml2-utils \
+            libncurses5 libncurses5-dev libsepol-dev libssl-dev libtinfo5 libxml2-utils \
             lz4 lzop openjdk-8-jdk python2 python3 schedtool unzip xsltproc zip zlib1g-dev
+          # Fail-fast verify sepol_v29 host helper compiles against runner libsepol.a
+          gcc -O2 "${GITHUB_WORKSPACE}/device_tree/tools/sepol_v29.c" /usr/lib/x86_64-linux-gnu/libsepol.a -o /tmp/test_sepol_v29
+          rm -f /tmp/test_sepol_v29
           # Allow Android 7.1 Jack server local TLS communication on modern OpenJDK 8
           sudo sed -i 's/TLSv1, TLSv1.1, //g' /etc/java-8-openjdk/security/java.security
 
@@ -136,6 +139,6 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-14.1-j1minive3g-${{ inputs.build_target }}
+          name: lineage-14.1-j1minive3g-v0.1.0-alpha.1-${{ inputs.build_target }}
           path: out_los/
           retention-days: 14

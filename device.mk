@@ -91,8 +91,9 @@ PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.bluetooth_le.xml:system/etc/permissions/android.hardware.bluetooth_le.xml \
 	frameworks/native/data/etc/android.software.midi.xml:system/etc/permissions/android.software.midi.xml
 
-# Telephony & Shims
+# Graphics, Telephony & Shims
 PRODUCT_PACKAGES += \
+	libion \
 	libxml2 \
 	Stk \
 	libril_shim \
@@ -109,6 +110,6 @@ ADDITIONAL_DEFAULT_PROPERTIES += \
 	ro.secure=0 \
 	ro.adb.secure=0 \
 	ro.debuggable=1 \
-	persist.sys.root_access=1 \
+	persist.sys.root_access=3 \
 	persist.service.adb.enable=1 \
 	persist.sys.usb.config=mtp,adb

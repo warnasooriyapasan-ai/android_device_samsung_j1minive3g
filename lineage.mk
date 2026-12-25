@@ -1,5 +1,6 @@
-# Release name
+# Release name & Alpha build version
 PRODUCT_RELEASE_NAME := j1minive3g
+TARGET_UNOFFICIAL_BUILD_ID := v0.1.0-alpha.1
 
 # Inherit LineageOS common phone configuration
 $(call inherit-product, vendor/cm/config/common_full_phone.mk)

@@ -25,7 +25,17 @@ else
 INSTALLED_DTIMAGE_TARGET := $(TARGET_PREBUILT_DTB)
 endif
 
-$(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(INSTALLED_DTIMAGE_TARGET) $(INTERNAL_BOOTIMAGE_FILES) $(BOOTIMAGE_EXTRA_DEPS)
+SEPOL_V29_TOOL := $(HOST_OUT_EXECUTABLES)/sepol_v29
+
+$(SEPOL_V29_TOOL): $(LOCAL_PATH)/tools/sepol_v29.c
+	@mkdir -p $(dir $@)
+	$(hide) gcc -O2 $< /usr/lib/x86_64-linux-gnu/libsepol.a -o $@
+
+$(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(MKBOOTFS) $(MINIGZIP) $(SEPOL_V29_TOOL) $(INSTALLED_DTIMAGE_TARGET) $(INTERNAL_BOOTIMAGE_FILES) $(BOOTIMAGE_EXTRA_DEPS)
+	@echo -e ${CL_GRN}"----- Converting sepolicy to v29 for Linux 3.10.65 and repacking ramdisk ------"${CL_RST}
+	$(hide) $(SEPOL_V29_TOOL) $(TARGET_ROOT_OUT)/sepolicy $(TARGET_ROOT_OUT)/sepolicy.v29 --permissive
+	$(hide) mv $(TARGET_ROOT_OUT)/sepolicy.v29 $(TARGET_ROOT_OUT)/sepolicy
+	$(hide) $(MKBOOTFS) -d $(TARGET_OUT) $(TARGET_ROOT_OUT) | $(BOOT_RAMDISK_COMPRESSOR) > $(INSTALLED_RAMDISK_TARGET)
 	@echo -e ${CL_GRN}"----- Making boot image ------"${CL_RST}
 	$(hide) $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_ARGS) $(BOARD_MKBOOTIMG_ARGS) --output $@
 	@echo -e ${CL_CYN}"Made boot image: $@"${CL_RST}

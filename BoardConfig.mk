@@ -109,7 +109,7 @@ TARGET_FORCE_HWC_FOR_VIRTUAL_DISPLAYS := true
 # Kernel (verified from stock SM-J106H boot.img)
 TARGET_KERNEL_SOURCE := kernel/samsung/j1minive3g
 TARGET_KERNEL_CONFIG := j1minive3g-dt_defconfig
-BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8
+BOARD_KERNEL_CMDLINE := console=ttyS1,115200n8 androidboot.selinux=permissive
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_MKBOOTIMG_ARGS := --kernel_offset 0x00008000 --ramdisk_offset 0x01000000 --tags_offset 0x00000100
@@ -121,7 +121,7 @@ TARGET_CUSTOM_DTBTOOL := dtbToolLineage
 TARGET_RECOVERY_FSTAB := $(LOCAL_PATH)/recovery/recovery.fstab
 BOARD_HAS_NO_SELECT_BUTTON := true
 BOARD_HAS_NO_MISC_PARTITION := true
-BLOCK_BASED_OTA := false
+BLOCK_BASED_OTA := true
 TARGET_OTA_ASSERT_DEVICE := j1minive3g,j1minive3gjv,SM-J106H
 
 # Power & Storage
