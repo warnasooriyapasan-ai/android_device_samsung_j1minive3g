@@ -63,13 +63,24 @@ jobs:
         run: |
           git clone --depth=1 https://github.com/Mustaavalkosta/android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.8.git /tmp/arm-eabi-4.8
 
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: ccache-cm141-j1minive3g-${{ github.run_id }}
+          restore-keys: |
+            ccache-cm141-j1minive3g-
+
       - name: Build LineageOS 14.1 (${{ inputs.build_target }})
         run: |
-          mkdir -p /tmp/py2bin
+          mkdir -p /tmp/py2bin ~/.ccache
           ln -sf /usr/bin/python2 /tmp/py2bin/python
           export PATH="/tmp/py2bin:/tmp/arm-eabi-4.8/bin:$PATH"
           export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
           export LC_ALL=C
+          export USE_CCACHE=1
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache -M 2G
           export ALLOW_MISSING_DEPENDENCIES=true
           export KERNEL_TOOLCHAIN=/tmp/arm-eabi-4.8/bin
           export KERNEL_TOOLCHAIN_PREFIX=arm-eabi-
@@ -83,6 +94,13 @@ jobs:
             lunch lineage_j1minive3g-userdebug
             mka -j\$(nproc) ${{ inputs.build_target }}
           "
+
+      - name: Save ccache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: ccache-cm141-j1minive3g-${{ github.run_id }}
 
       - name: Collect build outputs
         run: |
