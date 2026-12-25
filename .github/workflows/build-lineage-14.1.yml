@@ -80,7 +80,7 @@ jobs:
           export LC_ALL=C
           export USE_CCACHE=1
           export CCACHE_DIR="$HOME/.ccache"
-          ccache -M 2G
+          ccache -M 4G
           export ALLOW_MISSING_DEPENDENCIES=true
           export KERNEL_TOOLCHAIN=/tmp/arm-eabi-4.8/bin
           export KERNEL_TOOLCHAIN_PREFIX=arm-eabi-
@@ -92,8 +92,10 @@ jobs:
           bash -c "
             source build/envsetup.sh
             lunch lineage_j1minive3g-userdebug
+            mka -j\$(nproc) org.cyanogenmod.platform-res
             mka -j\$(nproc) ${{ inputs.build_target }}
           "
+          ccache -s
 
       - name: Save ccache
         if: always()
