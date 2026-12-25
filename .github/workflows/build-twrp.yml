@@ -27,8 +27,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y \
             bc bison build-essential ccache cpio curl device-tree-compiler flex \
-            git git-lfs gperf libncurses5 libncurses5-dev libssl-dev libxml2-utils \
-            lz4 lzop openjdk-8-jdk python2 python3 unzip zip zlib1g-dev
+            g++-multilib gcc-multilib git git-lfs gperf libc6-dev-i386 \
+            libncurses5 libncurses5-dev libssl-dev libtinfo5 libxml2-utils \
+            lz4 lzop openjdk-8-jdk python2 python3 schedtool unzip zip zlib1g-dev
 
       - name: Build SM-J106H kernel (zImage) and Spreadtrum dt.img from source
         run: |
