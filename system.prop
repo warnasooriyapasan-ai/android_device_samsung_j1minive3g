@@ -1,0 +1,82 @@
+#
+# System properties for Samsung Galaxy J1 Mini Prime (SM-J106H / j1minive3g)
+# Verified directly from stock J106HDDS0AQH1 (Android 6.0.1)
+#
+
+ro.sf.lcd_density=240
+ro.sf.lcd_width=54
+ro.sf.lcd_height=96
+ro.opengles.version=131072
+ro.product.hardware=J1MINIVE3G_V1.0.0
+
+debug.hwui.render_dirty_regions=false
+
+# Bluetooth OPP low speed for power saving
+debug.bt.lowspeed=true
+persist.ttydev=ttyVUART0
+
+# Connectivity
+conn.connectivity_change_delay=0
+ro.btwifisoftap.coexist=false
+ro.wcn.hardware.product=marlin
+ro.modem.wcn.enable=1
+ro.modem.wcn.diag=/dev/slog_wcn
+ro.digital.fm.support=1
+
+# Partition path
+ro.product.partitionpath=/dev/block/platform/sdio_emmc/by-name/
+
+# RIL / Dual-SIM Spreadtrum WCDMA Modem
+ro.ril.ecclist=112,911,#911,*911
+persist.modem.w.enable=1
+persist.modem.w.nvp=w
+ro.modem.w.dev=/proc/cpw/
+ro.modem.w.tty=/dev/stty_w
+ro.modem.w.eth=rmnet
+ro.modem.w.snd=1
+ro.modem.w.diag=/dev/slog_w
+ro.modem.w.log=/dev/slog_w
+ro.modem.w.loop=/dev/spipe_w0
+ro.modem.w.nv=/dev/spipe_w1
+ro.modem.w.assert=/dev/spipe_w2
+ro.modem.w.vbc=/dev/spipe_w6
+ro.modem.w.id=0
+ro.modem.w.fixnv_size=0x40000
+ro.modem.w.runnv_size=0x60000
+ro.msms.phone_count=2
+persist.msms.phone_count=2
+persist.msms.phone_default=0
+ro.modem.w.count=2
+ro.com.android.dataroaming=false
+ro.ril.hsxpa=1
+ro.ril.gprsclass=10
+ro.telephony.default_network=0
+ro.telephony.ril.config=setPrefNwTypeOnUnsolConnected,sim2gsmonly
+ro.ril.telephony.mqanelements=6
+persist.sys.sprd.modemreset=1
+persist.sys.sprd.wcnreset=1
+persist.sys.modem.diag=,gser
+sys.usb.gser.count=4
+persist.sys.engpc.disable=0
+
+# Memory / ZRAM / KSM (1 GB RAM)
+ro.config.ksm.support=true
+ro.config.zram.support=true
+ro.config.swappiness=130
+ro.config.zram.compressor=lz4
+ro.config.zram.disksize=512M
+ro.board_ram_size=high
+
+# Graphics & DRM
+drm.service.enabled=true
+ro.sf.hwrotation=0
+ro.egl.destroy_after_detach=true
+config.disable_atlas=true
+config.displayinfo.use_cache=true
+
+# Storage
+persist.ini.connectivity.prodnv=0
+ro.storage.flash_type=2
+persist.storage.type=2
+sys.internal.emulated=1
+ro.storage.install2internal=0

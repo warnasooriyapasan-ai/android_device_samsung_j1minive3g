@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <project name="warnasooriyapasan-ai/android_device_samsung_j1minive3g" path="device/samsung/j1minive3g" remote="github" revision="cm-14.1" />
+  <project name="warnasooriyapasan-ai/android_kernel_samsung_j1minive3g" path="kernel/samsung/j1minive3g" remote="github" revision="APIE_MEA" />
+  <project name="warnasooriyapasan-ai/proprietary_vendor_samsung_j1minive3g" path="vendor/samsung/j1minive3g" remote="github" revision="cm-14.1" />
+  <project name="LineageOS/android_hardware_samsung" path="hardware/samsung" remote="github" revision="cm-14.1" />
+  <project name="grandneove3g/android_hardware_sprd" path="hardware/sprd" remote="github" revision="cm-14.1" />
+</manifest>
