@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       build_target:
-        description: "Build target (bootimage for fast bringup check, or bacon for full ROM zip)"
+        description: "Build target (bootimage for fast bringup check, or otapackage for full ROM zip)"
         required: true
-        default: "bootimage"
+        default: "otapackage"
         type: choice
         options:
           - bootimage
-          - bacon
+          - otapackage
 
 jobs:
   build-lineage:
@@ -87,7 +87,8 @@ jobs:
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/out_los"
           cp ~/los/out/target/product/j1minive3g/boot.img "${GITHUB_WORKSPACE}/out_los/" || true
-          cp ~/los/out/target/product/j1minive3g/lineage-14.1-*.zip "${GITHUB_WORKSPACE}/out_los/" || true
+          cp ~/los/out/target/product/j1minive3g/lineage-*.zip "${GITHUB_WORKSPACE}/out_los/" || true
+          cp ~/los/out/target/product/j1minive3g/lineage_j1minive3g-ota-*.zip "${GITHUB_WORKSPACE}/out_los/" || true
           ls -lh "${GITHUB_WORKSPACE}/out_los/"
 
       - name: Upload build artifacts
