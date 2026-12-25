@@ -136,7 +136,7 @@ BOARD_RIL_CLASS := ../../../$(LOCAL_PATH)/ril/telephony/java/com/android/interna
 COMMON_GLOBAL_CFLAGS += -DDISABLE_ASHMEM_TRACKING
 
 # Low-memory tuning (1 GB RAM)
-MALLOC_IMPL := dlmalloc
+MALLOC_SVELTE := true
 BOARD_USES_LEGACY_MMAP := true
 ENABLE_WEBGL := true
 

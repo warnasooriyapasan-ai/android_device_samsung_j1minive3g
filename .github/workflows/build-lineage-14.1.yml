@@ -56,12 +56,9 @@ jobs:
           repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
           df -h
 
-      - name: Install arm-eabi-4.8 kernel toolchain & apply SPRD patches
+      - name: Install arm-eabi-4.8 kernel toolchain
         run: |
           git clone --depth=1 https://github.com/Mustaavalkosta/android_prebuilts_gcc_linux-x86_arm_arm-eabi-4.8.git /tmp/arm-eabi-4.8
-
-          cd ~/los/device/samsung/j1minive3g/patches
-          bash ./apply_sprd-diff.sh || echo "WARNING: Some patches had rejects - inspect log"
 
       - name: Build LineageOS 14.1 (${{ inputs.build_target }})
         run: |
@@ -71,6 +68,8 @@ jobs:
           export JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
           export LC_ALL=C
           export ALLOW_MISSING_DEPENDENCIES=true
+          export KERNEL_TOOLCHAIN=/tmp/arm-eabi-4.8/bin
+          export KERNEL_TOOLCHAIN_PREFIX=arm-eabi-
           export TARGET_KERNEL_CROSS_COMPILE_PREFIX=arm-eabi-
           export HOSTCFLAGS="-fcommon"
           export ANDROID_JACK_VM_ARGS="-Dfile.encoding=UTF-8 -XX:+TieredCompilation -Xmx4G"
