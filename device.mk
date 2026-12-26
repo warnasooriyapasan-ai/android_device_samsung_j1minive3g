@@ -38,10 +38,10 @@ PRODUCT_PACKAGES += \
 	init.wifi.rc \
 	ueventd.sc8830.rc
 
-# Ramdisk kernel modules (loaded via insmod /lib/modules/mali.ko in init.sc8830.rc)
+# Hardware keylayouts (Home=172 on sci-keypad, Back=158 & Recents=254 on sec_touchscreen)
 PRODUCT_COPY_FILES += \
-	vendor/samsung/j1minive3g/proprietary/lib/modules/mali.ko:root/lib/modules/mali.ko \
-	vendor/samsung/j1minive3g/proprietary/lib/modules/sprdwl.ko:root/lib/modules/sprdwl.ko
+	$(LOCAL_PATH)/keylayout/sci-keypad.kl:system/usr/keylayout/sci-keypad.kl \
+	$(LOCAL_PATH)/keylayout/sec_touchscreen.kl:system/usr/keylayout/sec_touchscreen.kl
 
 # Audio
 PRODUCT_PACKAGES += \
@@ -91,9 +91,13 @@ PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.bluetooth_le.xml:system/etc/permissions/android.hardware.bluetooth_le.xml \
 	frameworks/native/data/etc/android.software.midi.xml:system/etc/permissions/android.software.midi.xml
 
-# Graphics, Telephony & Shims
+# Graphics, Lights, Audio/Camera/WCN Shims & Telephony
 PRODUCT_PACKAGES += \
 	libion \
+	lights.sc8830 \
+	libsecaudioinfo \
+	libface_finder \
+	libengfm \
 	libxml2 \
 	Stk \
 	libril_shim \

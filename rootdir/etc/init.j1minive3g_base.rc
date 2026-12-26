@@ -74,7 +74,10 @@ on boot
     chown system radio /sys/class/sensors/accelerometer_sensor/lowpassfilter
 
 # Camera Torch
-    chown media system /sys/class/camera/flash/rear_torch_flash
+    chown cameraserver system /sys/class/camera/flash/rear_torch_flash
+    chmod 0666 /sys/class/camera/flash/rear_torch_flash
+    chown cameraserver system /sys/class/camera/flash/rear_flash
+    chmod 0666 /sys/class/camera/flash/rear_flash
     
 on fs
 # Permissions for EFS

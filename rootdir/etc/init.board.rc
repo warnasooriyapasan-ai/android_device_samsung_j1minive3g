@@ -50,7 +50,10 @@ on boot
     chmod 0660 /sys/devices/system/cpu/cpu4/cpufreq/scaling_governor
 
 # Camera Torch
-    chown media system /sys/class/camera/flash/rear_torch_flash
+    chown cameraserver system /sys/class/camera/flash/rear_torch_flash
+    chmod 0666 /sys/class/camera/flash/rear_torch_flash
+    chown cameraserver system /sys/class/camera/flash/rear_flash
+    chmod 0666 /sys/class/camera/flash/rear_flash
 
 # Create cgroup mount point for blkio 
     mkdir /sys/fs/cgroup/blkio 0750 root system
