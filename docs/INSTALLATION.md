@@ -10,7 +10,7 @@
 2. **Unlocked OEM Bootloader:**
    - Enable **Developer Options** (*Settings → About device → tap Build number 7 times*).
    - Enable **OEM unlocking** and **USB debugging**.
-3. **Custom Recovery:** TWRP 3.2.1-0 for `j1minive3g` (`twrp-3.2.1-0-j1minive3g.img`).
+3. **Custom Recovery (Tested & Working):** Download [`twrp-3.2.1-0-j1minive3g.img`](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/download/v0.2.0-beta.1/twrp-3.2.1-0-j1minive3g.img) ([MD5](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/download/v0.2.0-beta.1/twrp-3.2.1-0-j1minive3g.img.md5sum)) directly from our Releases page.
 4. **PC Flashing Tool:** [Heimdall](https://github.com/Benjamin-Dobell/Heimdall) (Linux/macOS/Windows) or Samsung Odin (Windows).
 5. **Latest ROM Zip:** Download `lineage-14.1-*-UNOFFICIAL-v0.2.0-beta.1-j1minive3g.zip` (and optional `.md5sum`) from the **[GitHub Releases page](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases)**.
 

@@ -10,6 +10,7 @@
 **A clean, bloat-free LineageOS 14.1 (`cm-14.1`) custom ROM & device tree for the Samsung Galaxy J1 Mini Prime (`SM-J106H` / `j1minive3g`), reverse-engineered from scratch on real hardware and built automatically in the cloud via GitHub Actions.**
 
 [Download Latest Beta (`v0.2.0-beta.1`)](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/tag/v0.2.0-beta.1) •
+[Download Working TWRP (`3.2.1-0`)](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/download/v0.2.0-beta.1/twrp-3.2.1-0-j1minive3g.img) •
 [Installation Guide](docs/INSTALLATION.md) •
 [Development Journey](docs/JOURNEY.md) •
 [Cloud Build Guide](docs/BUILDING.md) •
