@@ -1,13 +1,13 @@
 <div align="center">
 
-# LineageOS 14.1 for Samsung Galaxy J1 Mini Prime (`SM-J106H`)
+# LineageOS 14.1 Custom ROM for Samsung Galaxy J1 Mini Prime (`SM-J106H`)
 
 [![Release](https://img.shields.io/badge/Release-v0.2.0--beta.1-2ea44f?style=for-the-badge)](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/tag/v0.2.0-beta.1)
 [![Android](https://img.shields.io/badge/Android-7.1.2_Nougat-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/LineageOS/android/tree/cm-14.1)
 [![Kernel](https://img.shields.io/badge/Kernel-Linux_3.10.65-blue?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/warnasooriyapasan-ai/android_kernel_samsung_j1minive3g)
 [![Built With](https://img.shields.io/badge/Engineered_by-Antigravity_(Google_DeepMind)-4285F4?style=for-the-badge)](https://deepmind.google)
 
-**A clean, bloat-free LineageOS 14.1 (`cm-14.1`) custom ROM & device tree for the Samsung Galaxy J1 Mini Prime (`SM-J106H` / `j1minive3g`), reverse-engineered from scratch on real hardware and built automatically in the cloud via GitHub Actions.**
+**A clean, bloat-free LineageOS 14.1 (`cm-14.1`, Android 7.1.2 Nougat) custom ROM, verified TWRP 3.2.1-0 recovery, and open-source device tree for the Samsung Galaxy J1 Mini Prime / Galaxy J1 Mini VE (`SM-J106H` / `j1minive3g` / `j1minive3gjv`, Spreadtrum `SC8830`).** Reverse-engineered from scratch on real hardware and built automatically in the cloud via GitHub Actions.
 
 [Download Latest Beta (`v0.2.0-beta.1`)](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/tag/v0.2.0-beta.1) •
 [Download Working TWRP (`3.2.1-0`)](https://github.com/warnasooriyapasan-ai/android_device_samsung_j1minive3g/releases/download/v0.2.0-beta.1/twrp-3.2.1-0-j1minive3g.img) •
