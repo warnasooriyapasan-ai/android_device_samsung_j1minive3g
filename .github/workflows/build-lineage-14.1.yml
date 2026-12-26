@@ -16,6 +16,8 @@ on:
 jobs:
   build-lineage:
     runs-on: ubuntu-22.04
+    permissions:
+      contents: write
 
     steps:
       - name: Maximize free disk space on runner
@@ -142,3 +144,31 @@ jobs:
           name: lineage-14.1-j1minive3g-v0.1.0-alpha.2-${{ inputs.build_target }}
           path: out_los/
           retention-days: 14
+
+      - name: Publish GitHub Release
+        if: inputs.build_target == 'bacon'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(grep -E '^TARGET_UNOFFICIAL_BUILD_ID' "${GITHUB_WORKSPACE}/device_tree/lineage.mk" | awk -F':=' '{print $2}' | xargs)
+          if [ -z "$TAG" ]; then
+            TAG="build-${{ github.run_id }}"
+          fi
+          echo "Publishing release for tag: $TAG"
+          FILES=$(ls "${GITHUB_WORKSPACE}/out_los"/lineage-*.zip* "${GITHUB_WORKSPACE}/out_los"/boot.img 2>/dev/null || true)
+          if [ -z "$FILES" ]; then
+            echo "No release files found"; exit 1
+          fi
+          PRERELEASE_FLAG=""
+          case "$TAG" in
+            *alpha*|*beta*|*rc*) PRERELEASE_FLAG="--prerelease" ;;
+          esac
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" $FILES \
+              --repo "${{ github.repository }}" \
+              --title "LineageOS 14.1 ($TAG) for Samsung Galaxy J1 Mini Prime (SM-J106H)" \
+              --notes "Automated cloud build for SM-J106H (j1minive3g) from run ${{ github.run_id }}. See README.md for hardware status and flashing instructions." \
+              $PRERELEASE_FLAG
+          fi

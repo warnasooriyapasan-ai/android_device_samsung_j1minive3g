@@ -1,0 +1,82 @@
+name: Publish ROM Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Workflow run ID whose bacon artifact should be published"
+        required: true
+        type: string
+      tag:
+        description: "Release tag (e.g., v0.1.0-alpha.1)"
+        required: true
+        type: string
+      notes:
+        description: "Release notes"
+        required: false
+        default: ""
+        type: string
+  workflow_run:
+    workflows: ["Build LineageOS 14.1 for SM-J106H (j1minive3g)"]
+    types: [completed]
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+      actions: read
+
+    steps:
+      - name: Download artifact and publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_ID="${{ inputs.run_id }}"
+          TAG="${{ inputs.tag }}"
+          NOTES="${{ inputs.notes }}"
+
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          fi
+
+          mkdir -p /tmp/rel_assets
+          gh run download "$RUN_ID" --repo "${{ github.repository }}" --dir /tmp/rel_assets
+
+          ZIP_FILE=$(find /tmp/rel_assets -type f -name "lineage-*.zip" | head -n 1)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No lineage-*.zip artifact found in run $RUN_ID (probably a bootimage-only build); skipping release."
+            exit 0
+          fi
+
+          if [ -z "$TAG" ]; then
+            BASE=$(basename "$ZIP_FILE")
+            # Extract version between UNOFFICIAL- and -j1minive3g.zip
+            TAG=$(echo "$BASE" | sed -n 's/.*UNOFFICIAL-\(.*\)-j1minive3g\.zip/\1/p')
+            if [ -z "$TAG" ]; then
+              TAG="build-$RUN_ID"
+            fi
+          fi
+
+          if [ -z "$NOTES" ]; then
+            NOTES="LineageOS 14.1 (Android 7.1.2) **$TAG** build for Samsung Galaxy J1 Mini Prime (\`SM-J106H\` / \`j1minive3g\`), built in GitHub Actions run #$RUN_ID. See \`README.md\` for full hardware status and flashing instructions."
+          fi
+
+          FILES=$(find /tmp/rel_assets -type f \( -name "lineage-*.zip" -o -name "lineage-*.zip.md5sum" -o -name "boot.img" \))
+          ls -lh $FILES
+
+          PRERELEASE_FLAG=""
+          case "$TAG" in
+            *alpha*|*beta*|*rc*) PRERELEASE_FLAG="--prerelease" ;;
+          esac
+
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" $FILES \
+              --repo "${{ github.repository }}" \
+              --title "LineageOS 14.1 ($TAG) for Samsung Galaxy J1 Mini Prime (SM-J106H)" \
+              --notes "$NOTES" \
+              $PRERELEASE_FLAG
+          fi
