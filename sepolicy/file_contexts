@@ -33,24 +33,32 @@
 /system/bin/nvitemd          u:object_r:nvitemd_exec:s0
 /system/bin/phoneserver      u:object_r:rild_exec:s0
 /system/bin/refnotify        u:object_r:refnotify_exec:s0
+/system/bin/smdexe           u:object_r:rild_exec:s0
+/system/bin/slogmodem        u:object_r:rild_exec:s0
+/system/bin/download         u:object_r:rild_exec:s0
+/system/bin/wcnd             u:object_r:rild_exec:s0
 /system/bin/ext_data.sh      u:object_r:rild_exec:s0
 /system/bin/ext_kill.sh      u:object_r:rild_exec:s0
 /system/bin/ext_symlink.sh   u:object_r:rild_exec:s0
 
 /data/misc/radio(/.*)?       u:object_r:radio_data_file:s0
 
-# Block labeling
-/dev/block/mmcblk0p1         u:object_r:radio_block_device:s0
-/dev/block/mmcblk0p2         u:object_r:radio_block_device:s0
+# Block labeling (verified from live SM-J106H PIT)
 /dev/block/mmcblk0p3         u:object_r:radio_block_device:s0
 /dev/block/mmcblk0p4         u:object_r:radio_block_device:s0
+/dev/block/mmcblk0p7         u:object_r:radio_block_device:s0
+/dev/block/mmcblk0p8         u:object_r:radio_block_device:s0
+/dev/block/mmcblk0p12        u:object_r:radio_block_device:s0
+/dev/block/mmcblk0p13        u:object_r:radio_block_device:s0
 
 /dev/block/mmcblk0p16        u:object_r:param_block_device:s0
 /dev/block/mmcblk0p17        u:object_r:efs_block_device:s0
 /dev/block/mmcblk0p18        u:object_r:prod_block_device:s0
-/dev/block/mmcblk0p22        u:object_r:cache_block_device:s0
-/dev/block/mmcblk0p23        u:object_r:system_block_device:s0
-/dev/block/mmcblk0p25        u:object_r:userdata_block_device:s0
+/dev/block/mmcblk0p20        u:object_r:boot_block_device:s0
+/dev/block/mmcblk0p21        u:object_r:recovery_block_device:s0
+/dev/block/mmcblk0p25        u:object_r:cache_block_device:s0
+/dev/block/mmcblk0p26        u:object_r:system_block_device:s0
+/dev/block/mmcblk0p28        u:object_r:userdata_block_device:s0
 
 /dev/block/zram[0-9]+        u:object_r:swap_block_device:s0
 

@@ -129,7 +129,7 @@ BOARD_POWERHINT_HAL := interactive
 TARGET_USE_CUSTOM_LUN_FILE_PATH := "/sys/class/android_usb/android0/f_mass_storage/lun%d/file"
 
 # SELinux
-BOARD_SEPOLICY_DIRS += $(LOCAL_PATH)/sepolicy
+BOARD_SEPOLICY_DIRS += device/samsung/j1minive3g/sepolicy
 
 # Sensors & Telephony
 TARGET_NO_SENSOR_PERMISSION_CHECK := true
@@ -145,6 +145,8 @@ ENABLE_WEBGL := true
 # Wi-Fi (Spreadtrum SC2331 / sprdwl)
 BOARD_WPA_SUPPLICANT_DRIVER := NL80211
 WPA_SUPPLICANT_VERSION := VER_2_1_DEVEL
+BOARD_HOSTAPD_DRIVER := NL80211
+HOSTAPD_VERSION := VER_2_1_DEVEL
 BOARD_WLAN_DEVICE := sc2331
 WIFI_DRIVER_FW_PATH_PARAM := "/data/misc/wifi/fwpath"
 WIFI_DRIVER_FW_PATH_STA := "sta_mode"
@@ -152,3 +154,7 @@ WIFI_DRIVER_FW_PATH_P2P := "p2p_mode"
 WIFI_DRIVER_FW_PATH_AP := "ap_mode"
 WIFI_DRIVER_MODULE_PATH := "/system/lib/modules/sprdwl.ko"
 WIFI_DRIVER_MODULE_NAME := "sprdwl"
+
+# Shims
+TARGET_LD_SHIM_LIBS += \
+	/system/lib/hw/gps.default.so|libgps_shim.so

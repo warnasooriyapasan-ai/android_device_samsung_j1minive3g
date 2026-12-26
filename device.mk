@@ -91,13 +91,17 @@ PRODUCT_COPY_FILES += \
 	frameworks/native/data/etc/android.hardware.bluetooth_le.xml:system/etc/permissions/android.hardware.bluetooth_le.xml \
 	frameworks/native/data/etc/android.software.midi.xml:system/etc/permissions/android.software.midi.xml
 
-# Graphics, Lights, Audio/Camera/WCN Shims & Telephony
+# Graphics, Lights, Power, OMX, Audio/Camera/WCN/GPS Shims & Telephony
 PRODUCT_PACKAGES += \
 	libion \
 	lights.sc8830 \
+	power.sc8830 \
+	gps.sc8830 \
+	libstagefrighthw \
 	libsecaudioinfo \
 	libface_finder \
 	libengfm \
+	libgps_shim \
 	libxml2 \
 	Stk \
 	libril_shim \

@@ -1,6 +1,6 @@
-# Release name & Alpha build version
+# Release name & Beta build version
 PRODUCT_RELEASE_NAME := j1minive3g
-TARGET_UNOFFICIAL_BUILD_ID := v0.1.0-alpha.3
+TARGET_UNOFFICIAL_BUILD_ID := v0.2.0-beta.1
 
 # Inherit device configuration FIRST so core-oj.jar precedes telephony-ext.jar
 # in BOOTCLASSPATH (prevents dex2oat --multi-image 0x14000 ArtMethod offset bug)
