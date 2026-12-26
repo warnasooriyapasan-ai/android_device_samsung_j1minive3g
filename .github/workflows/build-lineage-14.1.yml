@@ -141,7 +141,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lineage-14.1-j1minive3g-v0.1.0-alpha.2-${{ inputs.build_target }}
+          name: lineage-14.1-j1minive3g-v0.1.0-alpha.3-${{ inputs.build_target }}
           path: out_los/
           retention-days: 14
 

@@ -41,6 +41,24 @@ on boot
     setprop wifi.interface wlan0
     chown wifi root /dev/rfkill
     chmod 660 /dev/rfkill
+    # Disable IPv6 RA auto-configuration on Wi-Fi (SC2331 sprdwl lacks IPv6
+    # multicast/NDP filter support, causing IpReachabilityMonitor NUD_FAILED drops)
+    write /proc/sys/net/ipv6/conf/default/accept_ra_defrtr 0
+    write /proc/sys/net/ipv6/conf/default/accept_ra_pinfo 0
+    write /proc/sys/net/ipv6/conf/default/accept_ra_rtr_pref 0
+    write /proc/sys/net/ipv6/conf/default/router_solicitations 0
+
+on property:wlan.driver.status=ok
+    write /proc/sys/net/ipv6/conf/wlan0/accept_ra_defrtr 0
+    write /proc/sys/net/ipv6/conf/wlan0/accept_ra_pinfo 0
+    write /proc/sys/net/ipv6/conf/wlan0/accept_ra_rtr_pref 0
+    write /proc/sys/net/ipv6/conf/wlan0/router_solicitations 0
+
+on property:init.svc.p2p_supplicant=running
+    write /proc/sys/net/ipv6/conf/wlan0/accept_ra_defrtr 0
+    write /proc/sys/net/ipv6/conf/wlan0/accept_ra_pinfo 0
+    write /proc/sys/net/ipv6/conf/wlan0/accept_ra_rtr_pref 0
+    write /proc/sys/net/ipv6/conf/wlan0/router_solicitations 0
 
 on fs
     # for WIFI MAC address

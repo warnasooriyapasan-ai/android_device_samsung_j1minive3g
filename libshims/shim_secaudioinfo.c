@@ -4,18 +4,28 @@
  */
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 static char g_audio_info_singleton[256];
+static char g_audio_data_path[256];
 
 void *_ZN7android9AudioInfo11GetInstanceEv(void) {
     return (void *)g_audio_info_singleton;
 }
 
-int _ZN7android9AudioInfo16GetAudioDataPathEPc(void *self, char *out) {
+char *_ZN7android9AudioInfo16GetAudioDataPathEPc(void *self, char *filename) {
     (void)self;
-    if (out) strcpy(out, "/system/etc/");
-    return 0;
+    if (!filename || !filename[0]) {
+        strcpy(g_audio_data_path, "/system/etc/");
+        return g_audio_data_path;
+    }
+    if (filename[0] == '/') {
+        snprintf(g_audio_data_path, sizeof(g_audio_data_path), "%s", filename);
+    } else {
+        snprintf(g_audio_data_path, sizeof(g_audio_data_path), "/system/etc/%s", filename);
+    }
+    return g_audio_data_path;
 }
 
 /* Android 7.1 libmedia.so target symbols */
