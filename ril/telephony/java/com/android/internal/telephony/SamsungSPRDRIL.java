@@ -59,9 +59,66 @@ public class SamsungSPRDRIL extends RIL implements CommandsInterface {
         this(context, preferredNetworkType, cdmaSubscription, null);
     }
 
+    private int mLastPreferredNetworkType = -1;
+    private long mLastPowerOnMs = 0;
+
     public SamsungSPRDRIL(Context context, int preferredNetworkType,
             int cdmaSubscription, Integer instanceId) {
         super(context, preferredNetworkType, cdmaSubscription, instanceId);
+        // Modem bootup sequence already sets slot 0 = WCDMA/GSM (0) and slot 1 = GSM only (1).
+        mLastPreferredNetworkType = (instanceId != null && instanceId == 1) ? 1 : 0;
+    }
+
+    @Override
+    public void setPreferredNetworkType(int networkType, Message response) {
+        boolean isSlot2 = (mInstanceId != null && mInstanceId == 1);
+        if (isSlot2 || networkType == mLastPreferredNetworkType) {
+            if (RILJ_LOGD) riljLog("setPreferredNetworkType(" + networkType +
+                    ") suppressed (slot2=" + isSlot2 + ", current=" + mLastPreferredNetworkType + ")");
+            if (response != null) {
+                AsyncResult.forMessage(response, null, null);
+                response.sendToTarget();
+            }
+            return;
+        }
+        mLastPreferredNetworkType = networkType;
+        super.setPreferredNetworkType(networkType, response);
+    }
+
+    @Override
+    public void setRadioPower(boolean on, Message result) {
+        synchronized (this) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (on && (mLastPowerOnMs != 0 && (now - mLastPowerOnMs) < 10000)) {
+                if (RILJ_LOGD) riljLog("setRadioPower(true) duplicate suppressed");
+                if (result != null) {
+                    AsyncResult.forMessage(result, null, null);
+                    result.sendToTarget();
+                }
+                return;
+            }
+            mLastPowerOnMs = on ? now : 0;
+        }
+        super.setRadioPower(on, result);
+    }
+
+    @Override
+    public void setGsmBroadcastConfig(
+            com.android.internal.telephony.gsm.SmsBroadcastConfigInfo[] config, Message response) {
+        if (RILJ_LOGD) riljLog("setGsmBroadcastConfig suppressed (prevents SC7727SE AT+CSCB 50s hang)");
+        if (response != null) {
+            AsyncResult.forMessage(response, null, null);
+            response.sendToTarget();
+        }
+    }
+
+    @Override
+    public void setGsmBroadcastActivation(boolean activate, Message response) {
+        if (RILJ_LOGD) riljLog("setGsmBroadcastActivation suppressed");
+        if (response != null) {
+            AsyncResult.forMessage(response, null, null);
+            response.sendToTarget();
+        }
     }
 
     @Override

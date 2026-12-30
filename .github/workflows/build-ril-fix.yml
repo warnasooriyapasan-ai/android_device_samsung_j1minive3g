@@ -1,0 +1,30 @@
+name: Build DSDS RIL Wrapper (libreference-ril_sp.so)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ril-wrap:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile libreference-ril_sp.so DSDS wrapper with Android NDK
+        run: |
+          NDK_CLANG=$(find /usr/local/lib/android/sdk/ndk -name 'armv7a-linux-androideabi24-clang' | sort -V | tail -n 1)
+          echo "Using NDK clang: $NDK_CLANG"
+          mkdir -p out
+          "$NDK_CLANG" -shared -fPIC -O2 -Wall -Wextra \
+            -Wl,-soname,libreference-ril_sp.so \
+            libshims/ril_dsds_wrap.c \
+            -o out/libreference-ril_sp.so -ldl -llog
+          file out/libreference-ril_sp.so
+          readelf -d out/libreference-ril_sp.so | grep -E 'NEEDED|SONAME'
+          readelf -Ws out/libreference-ril_sp.so | grep RIL_Init
+
+      - name: Upload libreference-ril_sp.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ril-dsds-wrap-j1minive3g
+          path: out/libreference-ril_sp.so
+          retention-days: 30
