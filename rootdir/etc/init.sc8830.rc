@@ -377,7 +377,7 @@ service charge /bin/charge
     user root
     oneshot
 
-service ril-daemon /system/bin/rild -l /system/lib/libreference-ril_sp.so -m w -n 0
+service ril-daemon /system/bin/rild -l /system/lib/libreference-ril_sp_wrap.so -m w -n 0
     class core
     socket rild stream 660 root radio
     socket rild-debug stream 660 radio system
@@ -385,7 +385,7 @@ service ril-daemon /system/bin/rild -l /system/lib/libreference-ril_sp.so -m w -
     user root
     group radio cache inet misc audio sdcard_rw log shell
 
-service ril-daemon2 /system/bin/rild -l /system/lib/libreference-ril_sp.so -m w -n 1
+service ril-daemon2 /system/bin/rild -l /system/lib/libreference-ril_sp_wrap.so -m w -n 1
     class core
     socket rild2 stream 660 root radio
     socket rild-debug2 stream 660 radio system

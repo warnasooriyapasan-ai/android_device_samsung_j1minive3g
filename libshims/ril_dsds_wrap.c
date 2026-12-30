@@ -225,9 +225,13 @@ const struct RIL_RadioFunctions_Compat *RIL_Init(
     memcpy(&s_wrapped_env, env, sizeof(s_wrapped_env));
     s_wrapped_env.OnRequestComplete = wrapped_onRequestComplete;
 
-    void *handle = dlopen("/system/lib/libreference-ril_sp_orig.so", RTLD_NOW);
+    const char *orig_path = "/system/lib/libreference-ril_sp_orig.so";
+    if (access(orig_path, R_OK) != 0) {
+        orig_path = "/system/lib/libreference-ril_sp.so";
+    }
+    void *handle = dlopen(orig_path, RTLD_NOW);
     if (!handle) {
-        RLOGE("dlopen libreference-ril_sp_orig.so failed: %s", dlerror());
+        RLOGE("dlopen %s failed: %s", orig_path, dlerror());
         return NULL;
     }
     RIL_Init_Func orig_init = (RIL_Init_Func)dlsym(handle, "RIL_Init");

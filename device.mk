@@ -105,6 +105,7 @@ PRODUCT_PACKAGES += \
 	libxml2 \
 	Stk \
 	libril_shim \
+	libreference-ril_sp_wrap \
 	libstlport
 
 # Wi-Fi & USB
