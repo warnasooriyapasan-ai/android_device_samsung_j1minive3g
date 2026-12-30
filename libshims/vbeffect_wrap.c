@@ -52,6 +52,8 @@ static void *s_orig_handle = NULL;
 static void (*s_orig_setpara)(void *para) = NULL;
 static int (*s_orig_create)(void) = NULL;
 static void (*s_orig_config_mixer)(void *ctl) = NULL;
+static void (*s_orig_da_config_mixer)(void *ctl) = NULL;
+static void (*s_orig_ad_config_mixer)(void *ctl01, void *ctl23) = NULL;
 static void (*s_orig_sync_devices)(uint32_t out_dev, uint32_t in_dev) = NULL;
 static int (*s_orig_profile_apply)(void) = NULL;
 
@@ -69,6 +71,8 @@ static void ensure_orig_loaded(void) {
             s_orig_setpara = (void (*)(void *))dlsym(s_orig_handle, "vb_effect_setpara");
             s_orig_create = (int (*)(void))dlsym(s_orig_handle, "create_vb_effect_params");
             s_orig_config_mixer = (void (*)(void *))dlsym(s_orig_handle, "vb_effect_config_mixer_ctl");
+            s_orig_da_config_mixer = (void (*)(void *))dlsym(s_orig_handle, "vb_da_effect_config_mixer_ctl");
+            s_orig_ad_config_mixer = (void (*)(void *, void *))dlsym(s_orig_handle, "vb_ad_effect_config_mixer_ctl");
             s_orig_sync_devices = (void (*)(uint32_t, uint32_t))dlsym(s_orig_handle, "vb_effect_sync_devices");
             s_orig_profile_apply = (int (*)(void))dlsym(s_orig_handle, "vb_effect_profile_apply");
             ALOGI("loaded libvbeffect_orig.so successfully");
@@ -137,6 +141,20 @@ void vb_effect_config_mixer_ctl(void *ctl) {
     ensure_orig_loaded();
     if (s_orig_config_mixer) {
         s_orig_config_mixer(ctl);
+    }
+}
+
+void vb_da_effect_config_mixer_ctl(void *ctl) {
+    ensure_orig_loaded();
+    if (s_orig_da_config_mixer) {
+        s_orig_da_config_mixer(ctl);
+    }
+}
+
+void vb_ad_effect_config_mixer_ctl(void *ctl01, void *ctl23) {
+    ensure_orig_loaded();
+    if (s_orig_ad_config_mixer) {
+        s_orig_ad_config_mixer(ctl01, ctl23);
     }
 }
 
