@@ -21,11 +21,15 @@
  */
 
 #include <dlfcn.h>
+#include <fcntl.h>
 #include <pthread.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
+#include <time.h>
+#include <unistd.h>
 
 #ifdef __ANDROID__
 #include <android/log.h>
@@ -50,6 +54,7 @@ struct RIL_Env_Compat {
     void (*OnUnsolicitedResponse)(int unsolResponse, const void *data, size_t datalen);
     void (*RequestTimedCallback)(void (*callback)(void *), void *param, const void *relativeTime);
     void (*OnRequestAck)(RIL_Token t);
+    void *extra[4];
 };
 
 /* Over-allocate trailing function pointer slots so any vendor-extended fields are preserved */
@@ -63,18 +68,52 @@ typedef const struct RIL_RadioFunctions_Compat *(*RIL_Init_Func)(
     const struct RIL_Env_Compat *env, int argc, char **argv);
 
 static const struct RIL_Env_Compat *s_env = NULL;
+static struct RIL_Env_Compat s_wrapped_env;
 static const struct RIL_RadioFunctions_Compat *s_orig = NULL;
 static struct RIL_RadioFunctions_Compat s_wrapped;
 
 static int s_slot = 0;
 static pthread_mutex_t s_state_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t s_power_cond = PTHREAD_COND_INITIALIZER;
 static pthread_mutex_t s_power_exec_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t s_nw_exec_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static int s_power_in_flight = 0;
 static int s_power_target = -1;
+static RIL_Token s_power_token = NULL;
+static int s_power_done = 0;
+static int s_power_result = -1;
 static int s_last_power = -1;
 static int s_last_nw_mode = 0;
+
+static void wrapped_onRequestComplete(RIL_Token t, int e, void *response, size_t responselen) {
+    s_env->OnRequestComplete(t, e, response, responselen);
+    pthread_mutex_lock(&s_state_lock);
+    if (s_power_in_flight && t == s_power_token) {
+        s_power_done = 1;
+        s_power_result = e;
+        pthread_cond_broadcast(&s_power_cond);
+    }
+    pthread_mutex_unlock(&s_state_lock);
+}
+
+static int lock_cross_proc_power(void) {
+    int fd = open("/data/misc/radio/.ril_power.lock", O_CREAT | O_RDWR, 0660);
+    if (fd < 0) {
+        fd = open("/dev/socket/.ril_power.lock", O_CREAT | O_RDWR, 0660);
+    }
+    if (fd >= 0) {
+        flock(fd, LOCK_EX);
+    }
+    return fd;
+}
+
+static void unlock_cross_proc_power(int fd) {
+    if (fd >= 0) {
+        flock(fd, LOCK_UN);
+        close(fd);
+    }
+}
 
 static void wrapped_onRequest(int request, void *data, size_t datalen, RIL_Token t) {
     if (request == RIL_REQUEST_GSM_SET_BROADCAST_SMS_CONFIG ||
@@ -122,16 +161,51 @@ static void wrapped_onRequest(int request, void *data, size_t datalen, RIL_Token
         }
         s_power_in_flight = 1;
         s_power_target = on;
+        s_power_token = t;
+        s_power_done = 0;
+        s_power_result = -1;
         pthread_mutex_unlock(&s_state_lock);
 
-        RLOGI("[slot %d] forwarding serialized RADIO_POWER(%d)", s_slot, on);
         pthread_mutex_lock(&s_power_exec_lock);
+        int lock_fd = lock_cross_proc_power();
+        RLOGI("[slot %d] acquired cross-proc power lock, forwarding RADIO_POWER(%d)", s_slot, on);
         s_orig->onRequest(request, data, datalen, t);
+
+        /* Wait until libreference-ril_sp_orig finishes AT+SFUN (it runs on a worker thread) */
+        pthread_mutex_lock(&s_state_lock);
+        if (!s_power_done) {
+            struct timespec ts;
+            clock_gettime(CLOCK_REALTIME, &ts);
+            ts.tv_sec += 15;
+            while (!s_power_done) {
+                int rc = pthread_cond_timedwait(&s_power_cond, &s_state_lock, &ts);
+                if (rc != 0) {
+                    break;
+                }
+            }
+        }
+        int done = s_power_done;
+        int res = s_power_result;
+        pthread_mutex_unlock(&s_state_lock);
+
+        RLOGI("[slot %d] RADIO_POWER(%d) finished (done=%d, err=%d)", s_slot, on, done, res);
+        if (on == 1) {
+            /* Give Spreadtrum CP 500ms to settle before the other slot runs AT+SFUN=4 */
+            usleep(500000);
+        }
+        unlock_cross_proc_power(lock_fd);
         pthread_mutex_unlock(&s_power_exec_lock);
 
         pthread_mutex_lock(&s_state_lock);
         s_power_in_flight = 0;
-        s_last_power = on;
+        s_power_token = NULL;
+        if (done && res == RIL_E_SUCCESS) {
+            s_last_power = on;
+        } else if (on == 0) {
+            s_last_power = 0;
+        } else {
+            s_last_power = -1;
+        }
         pthread_mutex_unlock(&s_state_lock);
         return;
     }
@@ -148,6 +222,8 @@ const struct RIL_RadioFunctions_Compat *RIL_Init(
     }
     s_last_nw_mode = (s_slot == 1) ? 1 : 0;
     s_env = env;
+    memcpy(&s_wrapped_env, env, sizeof(s_wrapped_env));
+    s_wrapped_env.OnRequestComplete = wrapped_onRequestComplete;
 
     void *handle = dlopen("/system/lib/libreference-ril_sp_orig.so", RTLD_NOW);
     if (!handle) {
@@ -160,7 +236,7 @@ const struct RIL_RadioFunctions_Compat *RIL_Init(
         return NULL;
     }
 
-    s_orig = orig_init(env, argc, argv);
+    s_orig = orig_init(&s_wrapped_env, argc, argv);
     if (!s_orig) {
         RLOGE("orig RIL_Init returned NULL");
         return NULL;
@@ -168,7 +244,7 @@ const struct RIL_RadioFunctions_Compat *RIL_Init(
 
     memcpy(&s_wrapped, s_orig, sizeof(s_wrapped));
     s_wrapped.onRequest = wrapped_onRequest;
-    RLOGI("[slot %d] initialized DSDS wrapper (orig version=%d, default_nw=%d)",
+    RLOGI("[slot %d] initialized DSDS wrapper v2 (orig version=%d, default_nw=%d)",
           s_slot, s_orig->version, s_last_nw_mode);
     return &s_wrapped;
 }
