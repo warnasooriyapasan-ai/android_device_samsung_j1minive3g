@@ -157,4 +157,5 @@ WIFI_DRIVER_MODULE_NAME := "sprdwl"
 
 # Shims
 TARGET_LD_SHIM_LIBS += \
-	/system/lib/hw/gps.default.so|libgps_shim.so
+	/system/lib/hw/gps.default.so|libgps_shim.so \
+	/system/lib/hw/audio.primary.sc8830.so|libsecaudioinfo.so

@@ -44,6 +44,9 @@ PRODUCT_COPY_FILES += \
 	$(LOCAL_PATH)/keylayout/sec_touchscreen.kl:system/usr/keylayout/sec_touchscreen.kl
 
 # Audio
+PRODUCT_COPY_FILES += \
+	$(LOCAL_PATH)/audio/codec_pga.xml:system/etc/codec_pga.xml
+
 PRODUCT_PACKAGES += \
 	audio.a2dp.default \
 	audio.usb.default \

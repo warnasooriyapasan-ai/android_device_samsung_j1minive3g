@@ -4,3 +4,6 @@ allow audioserver proc_pin_switch:dir search;
 allow audioserver radio_device:chr_file { read write open };
 allow audioserver rild:unix_stream_socket connectto;
 allow audioserver system_file:file execmod;
+allow audioserver media_data_file:dir { search read write add_name remove_name };
+allow audioserver media_data_file:file { create read write open getattr unlink };
+allow audioserver media_data_file:fifo_file { create read write open getattr unlink };

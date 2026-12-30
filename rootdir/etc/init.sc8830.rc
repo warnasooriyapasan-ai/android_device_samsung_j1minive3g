@@ -76,7 +76,7 @@ on post-fs-data
     copy /system/etc/bluetooth/bt_stack.conf /data/misc/bluedroid/bt_stack.conf
     chown bluetooth net_bt_stack /data/misc/bluedroid/bt_stack.conf
     chmod 0640 /data/misc/bluedroid/bt_stack.conf
-    mkdir /data/local/media 0770 media system
+    mkdir /data/local/media 0775 audioserver audio
     mkdir /data/local/tmp/slog 0770
     mkdir /data/local/tmp/slogmodem 0770
     mkdir /data/local/englog 0770

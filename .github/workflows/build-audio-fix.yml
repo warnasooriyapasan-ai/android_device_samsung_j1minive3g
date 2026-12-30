@@ -1,0 +1,30 @@
+name: Build Audio VBC/PGA Fix Wrapper (libvbeffect.so)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-audio-wrap:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile libvbeffect.so wrapper with Android NDK
+        run: |
+          NDK_CLANG=$(find /usr/local/lib/android/sdk/ndk -name 'armv7a-linux-androideabi24-clang' | sort -V | tail -n 1)
+          echo "Using NDK clang: $NDK_CLANG"
+          mkdir -p out
+          "$NDK_CLANG" -shared -fPIC -O2 -Wall -Wextra \
+            -Wl,-soname,libvbeffect.so \
+            libshims/vbeffect_wrap.c \
+            -o out/libvbeffect.so -ldl -llog
+          file out/libvbeffect.so
+          readelf -d out/libvbeffect.so | grep -E 'NEEDED|SONAME'
+          readelf -Ws out/libvbeffect.so | grep -E 'vb_effect|pcm_set_samplerate'
+
+      - name: Upload libvbeffect.so artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vbeffect-wrap-j1minive3g
+          path: out/libvbeffect.so
+          retention-days: 30
